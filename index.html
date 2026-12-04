@@ -1,0 +1,105 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Marriage Event Finder | The Untold Story</title>
+<meta name="description" content="Find upcoming Christian marriage getaways, conferences and date nights near you from trusted ministries, updated every week.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@600;700&family=Lato:wght@400;700&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#ffffff,#141313);--ink:light-dark(#1b1b1b,#f3efe9);--soft:light-dark(#555049,#bdb6ac);--red:light-dark(#C8202B,#ff6b73);--cream:light-dark(#F7F3EE,#211e1c);--line:light-dark(#e6e0d8,#36312d)}
+*{box-sizing:border-box;min-width:0}
+body{background:var(--bg);color:var(--ink);font:16px/1.55 Lato,Arial,sans-serif;overflow-x:clip;margin:0}
+.band{padding-block:clamp(24px,4vw,48px);padding-left:max(5vw,16px);padding-right:max(5vw,16px)}
+.wrap{max-width:1000px;margin-inline:auto}
+.top{background:var(--cream)}
+h1{font-family:"Playfair Display",Georgia,serif;font-size:clamp(32px,5vw,48px);line-height:1.05;letter-spacing:-.02em;margin:0 0 10px}
+h2{font-family:"Playfair Display",Georgia,serif;font-size:26px;margin:0 0 8px}
+.lead{color:var(--soft);font-size:17px;max-width:62ch;margin:0 0 22px}
+form{display:grid;grid-template-columns:minmax(0,1.3fr) minmax(0,1fr) auto;gap:12px;align-items:end}
+label{display:block;font-weight:700;font-size:14px;margin-bottom:6px}
+select{width:100%;font:inherit;font-size:16px;padding:12px 14px;border:1px solid var(--line);border-radius:8px;background:var(--bg);color:var(--ink)}
+button{font:inherit;font-weight:700;font-size:15px;padding:13px 22px;border-radius:999px;border:2px solid var(--red);background:var(--red);color:#fff;cursor:pointer;white-space:nowrap}
+@media(max-width:640px){form{grid-template-columns:1fr}}
+.status{margin:18px 0 6px;font-weight:700}
+.list{list-style:none;margin:0;padding:0}
+.ev{display:grid;grid-template-columns:110px minmax(0,1fr) auto;gap:18px;align-items:center;padding:18px 0;border-bottom:1px solid var(--line)}
+.date{font-family:"Playfair Display",Georgia,serif;line-height:1}
+.date .m{display:block;color:var(--red);font:700 13px Lato,Arial,sans-serif;letter-spacing:.06em}
+.date .d{font-size:34px;font-weight:700;white-space:nowrap}
+.date .y{display:block;color:var(--soft);font:13px Lato,Arial,sans-serif;margin-top:4px}
+.ev h3{margin:0 0 2px;font-size:18px}
+.ev p{margin:0;color:var(--soft);font-size:15px}
+.tag{display:inline-block;font-size:13px;font-weight:700;color:var(--red);margin-bottom:2px}
+.ev a.go{color:var(--red);font-weight:700;text-decoration:none;border:2px solid var(--red);border-radius:999px;padding:9px 16px;white-space:nowrap;font-size:14px}
+.ev a.go:hover{background:var(--red);color:#fff}
+@media(max-width:600px){.ev{grid-template-columns:78px minmax(0,1fr)}.ev a.go{grid-column:2;justify-self:start}.date .d{font-size:28px}}
+.empty{background:var(--cream);border-radius:10px;padding:18px 20px;margin:12px 0}
+.help{background:var(--cream)}
+.cards{display:grid;grid-template-columns:repeat(auto-fit,minmax(260px,1fr));gap:18px}
+.card{background:var(--bg);border:1px solid var(--line);border-radius:10px;padding:20px}
+.card h3{margin:0 0 6px;font-size:18px}.card p{margin:0 0 12px;color:var(--soft);font-size:15px}
+.card a{color:var(--red);font-weight:700;text-decoration:none}
+.note{font-size:13px;color:var(--soft);margin-top:18px}
+</style>
+</head>
+<body>
+<section class="band top"><div class="wrap">
+  <h1>Find a marriage getaway near you</h1>
+  <p class="lead">Upcoming Christian marriage getaways and conferences from ministries we trust. Pick your state to see what's coming up nearby, then register directly with the ministry.</p>
+  <form id="f">
+    <div><label for="st">Your state</label><select id="st"><option value="">All states</option></select></div>
+    <div><label for="ty">Kind of event</label><select id="ty"><option value="">All events</option><option value="getaway">Weekend getaways</option><option value="night">Date nights and conferences</option></select></div>
+    <button type="submit">Show events</button>
+  </form>
+</div></section>
+
+<section class="band"><div class="wrap">
+  <p class="status" id="status">Loading events...</p>
+  <ul class="list" id="list"></ul>
+  <div id="more"></div>
+  <p class="note" id="updated"></p>
+</div></section>
+
+<section class="band help"><div class="wrap">
+  <h2>More ways to invest in your marriage</h2>
+  <div class="cards">
+    <div class="card"><h3>Weekend to Remember</h3><p>FamilyLife holds this getaway in about 75 cities. If your city isn't listed here yet, search their full list.</p><a target="_blank" rel="noopener" href="https://www.familylife.com/weekend-to-remember/#where">Search all locations</a></div>
+    <div class="card"><h3>When it feels like too much</h3><p>Focus on the Family's Hope Restored offers marriage intensives with licensed Christian counselors for couples facing serious struggles. It is not too late.</p><a target="_blank" rel="noopener" href="https://hoperestored.focusonthefamily.com">Learn about Hope Restored</a></div>
+    <div class="card"><h3>Paul and Virginia Friesen</h3><p>Home Improvement Ministries, based near Boston, holds marriage conferences, date nights and an annual retreat, and helps churches host their own.</p><a target="_blank" rel="noopener" href="https://himweb.org/calendar-and-events">See their calendar</a></div>
+    <div class="card"><h3>Love and Respect</h3><p>Conferences and church date nights with Dr. Emerson and Sarah Eggerichs, built on Ephesians 5:33.</p><a target="_blank" rel="noopener" href="https://www.loveandrespect.com/events">See their events</a></div>
+  </div>
+  <p class="note">From The Untold Story with Scott and Cari Knuckles. Events are run by the ministries named; dates, prices and details are theirs, so confirm on their page before you book. This list is checked and updated every week.</p>
+</div></section>
+
+<script>
+(async()=>{
+const NAMES={AL:"Alabama",AK:"Alaska",AZ:"Arizona",AR:"Arkansas",CA:"California",CO:"Colorado",CT:"Connecticut",DE:"Delaware",DC:"District of Columbia",FL:"Florida",GA:"Georgia",HI:"Hawaii",ID:"Idaho",IL:"Illinois",IN:"Indiana",IA:"Iowa",KS:"Kansas",KY:"Kentucky",LA:"Louisiana",ME:"Maine",MD:"Maryland",MA:"Massachusetts",MI:"Michigan",MN:"Minnesota",MS:"Mississippi",MO:"Missouri",MT:"Montana",NE:"Nebraska",NV:"Nevada",NH:"New Hampshire",NJ:"New Jersey",NM:"New Mexico",NY:"New York",NC:"North Carolina",ND:"North Dakota",OH:"Ohio",OK:"Oklahoma",OR:"Oregon",PA:"Pennsylvania",RI:"Rhode Island",SC:"South Carolina",SD:"South Dakota",TN:"Tennessee",TX:"Texas",UT:"Utah",VT:"Vermont",VA:"Virginia",WA:"Washington",WV:"West Virginia",WI:"Wisconsin",WY:"Wyoming"};
+const REGION={Northeast:"CT ME MA NH RI VT NJ NY PA",Southeast:"DE DC FL GA MD NC SC VA WV AL KY MS TN AR LA",Midwest:"IL IN MI OH WI IA KS MN MO NE ND SD",Southwest:"AZ NM OK TX",West:"AK CA CO HI ID MT NV OR UT WA WY"};
+const regionOf=s=>Object.keys(REGION).find(r=>REGION[r].split(" ").includes(s));
+const esc=v=>String(v).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+const parse=d=>{const [y,m,dd]=d.split("-").map(Number);return new Date(y,m-1,dd)};
+const now=new Date();const today=new Date(now.getFullYear(),now.getMonth(),now.getDate());
+let data={updated:"",events:[]};
+try{const r=await fetch("events.json",{cache:"no-store"});data=await r.json()}catch(e){}
+const evs=data.events.filter(e=>e.url&&e.url.startsWith("https://")&&parse(e.end||e.start)>=today).sort((a,b)=>parse(a.start)-parse(b.start));
+const st=document.getElementById("st"),ty=document.getElementById("ty"),list=document.getElementById("list"),status=document.getElementById("status"),more=document.getElementById("more");
+Object.keys(NAMES).sort((a,b)=>NAMES[a].localeCompare(NAMES[b])).forEach(k=>{const o=document.createElement("option");o.value=k;o.textContent=NAMES[k];st.appendChild(o)});
+const MON=["JAN","FEB","MAR","APR","MAY","JUN","JUL","AUG","SEP","OCT","NOV","DEC"];
+function row(e){const s=parse(e.start),en=parse(e.end||e.start);const span=en>s?(s.getMonth()===en.getMonth()?`${s.getDate()} to ${en.getDate()}`:`${s.getDate()} to ${MON[en.getMonth()].charAt(0)+MON[en.getMonth()].slice(1).toLowerCase()} ${en.getDate()}`):`${s.getDate()}`;
+return `<li class="ev"><div class="date"><span class="m">${MON[s.getMonth()]}</span><span class="d">${esc(span)}</span><span class="y">${s.getFullYear()}</span></div><div><span class="tag">${esc(e.ministry)}</span><h3>${esc(e.title)}</h3><p>${esc(e.venue)}, ${esc(e.city)}, ${esc(NAMES[e.state]||e.state)}</p></div><a class="go" target="_blank" rel="noopener" href="${esc(e.url)}">Details and register</a></li>`}
+function show(){const s=st.value,t=ty.value;let pool=evs.filter(e=>!t||e.kind===t);let hits=s?pool.filter(e=>e.state===s):pool;more.innerHTML="";
+if(s&&!hits.length){const r=regionOf(s);const near=pool.filter(e=>regionOf(e.state)===r);status.textContent=`Nothing listed in ${NAMES[s]} yet.`;
+ more.innerHTML=`<div class="empty">${near.length?`Here ${near.length===1?"is":"are"} ${near.length} nearby in the ${esc(r)}.`:"Nothing in your region yet either."} FamilyLife holds Weekend to Remember in about 75 cities, so also <a target="_blank" rel="noopener" href="https://www.familylife.com/weekend-to-remember/#where">search their full list</a>.</div>`;
+ list.innerHTML=near.map(row).join("");return}
+status.textContent=hits.length?`${hits.length} upcoming ${hits.length===1?"event":"events"}${s?" in "+NAMES[s]:" across the country"}`:"No upcoming events of that kind right now.";
+list.innerHTML=hits.map(row).join("")}
+document.getElementById("f").addEventListener("submit",e=>{e.preventDefault();show()});
+st.addEventListener("change",show);ty.addEventListener("change",show);
+if(data.updated){const u=parse(data.updated);document.getElementById("updated").textContent=`List last checked ${u.toLocaleDateString(undefined,{month:"long",day:"numeric",year:"numeric"})}.`}
+show();
+})();
+</script>
+</body>
+</html>
