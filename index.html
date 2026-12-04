@@ -21,6 +21,7 @@ form{display:grid;grid-template-columns:minmax(0,1.3fr) minmax(0,1fr) auto;gap:1
 label{display:block;font-weight:700;font-size:14px;margin-bottom:6px}
 select{width:100%;font:inherit;font-size:16px;padding:12px 14px;border:1px solid var(--line);border-radius:8px;background:var(--bg);color:var(--ink)}
 button{font:inherit;font-weight:700;font-size:15px;padding:13px 22px;border-radius:999px;border:2px solid var(--red);background:var(--red);color:#fff;cursor:pointer;white-space:nowrap}
+button.ghost{background:transparent;color:var(--red)}
 @media(max-width:640px){form{grid-template-columns:1fr}}
 .status{margin:18px 0 6px;font-weight:700}
 .list{list-style:none;margin:0;padding:0}
@@ -42,6 +43,9 @@ button{font:inherit;font-weight:700;font-size:15px;padding:13px 22px;border-radi
 .card h3{margin:0 0 6px;font-size:18px}.card p{margin:0 0 12px;color:var(--soft);font-size:15px}
 .card a{color:var(--red);font-weight:700;text-decoration:none}
 .note{font-size:13px;color:var(--soft);margin-top:18px}
+.ne{border:2px solid var(--red);border-radius:10px;padding:16px 20px;margin:4px 0 18px}
+.ne h2{font-size:22px;margin:0 0 6px}.ne ul{margin:0;padding-left:1.1em}.ne li{margin:4px 0}.ne a{color:var(--red);font-weight:700}
+.embed .top h1,.embed .top .lead{display:none}
 </style>
 </head>
 <body>
@@ -56,9 +60,11 @@ button{font:inherit;font-weight:700;font-size:15px;padding:13px 22px;border-radi
 </div></section>
 
 <section class="band"><div class="wrap">
+  <div class="ne" id="ne" hidden></div>
   <p class="status" id="status">Loading events...</p>
   <ul class="list" id="list"></ul>
   <div id="more"></div>
+  <p><button type="button" class="ghost" id="all" hidden></button></p>
   <p class="note" id="updated"></p>
 </div></section>
 
@@ -81,20 +87,29 @@ const regionOf=s=>Object.keys(REGION).find(r=>REGION[r].split(" ").includes(s));
 const esc=v=>String(v).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
 const parse=d=>{const [y,m,dd]=d.split("-").map(Number);return new Date(y,m-1,dd)};
 const now=new Date();const today=new Date(now.getFullYear(),now.getMonth(),now.getDate());
+if(new URLSearchParams(location.search).get("embed")==="1")document.body.classList.add("embed");
 let data={updated:"",events:[]};
 try{const r=await fetch("events.json",{cache:"no-store"});data=await r.json()}catch(e){}
 const evs=data.events.filter(e=>e.url&&e.url.startsWith("https://")&&parse(e.end||e.start)>=today).sort((a,b)=>parse(a.start)-parse(b.start));
 const st=document.getElementById("st"),ty=document.getElementById("ty"),list=document.getElementById("list"),status=document.getElementById("status"),more=document.getElementById("more");
 Object.keys(NAMES).sort((a,b)=>NAMES[a].localeCompare(NAMES[b])).forEach(k=>{const o=document.createElement("option");o.value=k;o.textContent=NAMES[k];st.appendChild(o)});
 const MON=["JAN","FEB","MAR","APR","MAY","JUN","JUL","AUG","SEP","OCT","NOV","DEC"];
-function row(e){const s=parse(e.start),en=parse(e.end||e.start);const span=en>s?(s.getMonth()===en.getMonth()?`${s.getDate()} to ${en.getDate()}`:`${s.getDate()} to ${MON[en.getMonth()].charAt(0)+MON[en.getMonth()].slice(1).toLowerCase()} ${en.getDate()}`):`${s.getDate()}`;
+const mon=i=>MON[i].charAt(0)+MON[i].slice(1).toLowerCase();
+function row(e){const s=parse(e.start),en=parse(e.end||e.start);const span=en>s?(s.getMonth()===en.getMonth()?`${s.getDate()} to ${en.getDate()}`:`${s.getDate()} to ${mon(en.getMonth())} ${en.getDate()}`):`${s.getDate()}`;
 return `<li class="ev"><div class="date"><span class="m">${MON[s.getMonth()]}</span><span class="d">${esc(span)}</span><span class="y">${s.getFullYear()}</span></div><div><span class="tag">${esc(e.ministry)}</span><h3>${esc(e.title)}</h3><p>${esc(e.venue)}, ${esc(e.city)}, ${esc(NAMES[e.state]||e.state)}</p></div><a class="go" target="_blank" rel="noopener" href="${esc(e.url)}">Details and register</a></li>`}
-function show(){const s=st.value,t=ty.value;let pool=evs.filter(e=>!t||e.kind===t);let hits=s?pool.filter(e=>e.state===s):pool;more.innerHTML="";
+const NE=["CT","ME","MA","NH","RI","VT"];const ne=document.getElementById("ne");
+function neBox(s){const n=evs.filter(e=>NE.includes(e.state));if(s||!n.length){ne.hidden=true;return}ne.hidden=false;ne.innerHTML=`<h2>Near us in New England</h2><ul>${n.map(e=>{const d=parse(e.start);return `<li><a target="_blank" rel="noopener" href="${esc(e.url)}">${esc(e.title)}</a>, ${esc(e.venue)}, ${esc(e.city)}, ${esc(NAMES[e.state])}, ${mon(d.getMonth())} ${d.getDate()}, ${d.getFullYear()}</li>`}).join("")}</ul>`}
+function post(){try{parent.postMessage({finderHeight:document.documentElement.scrollHeight},"*")}catch(e){}}
+let showAll=false;const LIMIT=8;const allBtn=document.getElementById("all");allBtn.addEventListener("click",()=>{showAll=true;show()});
+function show(){allBtn.hidden=true;const s=st.value,t=ty.value;let pool=evs.filter(e=>!t||e.kind===t);let hits=s?pool.filter(e=>e.state===s):pool;more.innerHTML="";neBox(s);
 if(s&&!hits.length){const r=regionOf(s);const near=pool.filter(e=>regionOf(e.state)===r);status.textContent=`Nothing listed in ${NAMES[s]} yet.`;
  more.innerHTML=`<div class="empty">${near.length?`Here ${near.length===1?"is":"are"} ${near.length} nearby in the ${esc(r)}.`:"Nothing in your region yet either."} FamilyLife holds Weekend to Remember in about 75 cities, so also <a target="_blank" rel="noopener" href="https://www.familylife.com/weekend-to-remember/#where">search their full list</a>.</div>`;
- list.innerHTML=near.map(row).join("");return}
+ list.innerHTML=near.map(row).join("");post();return}
 status.textContent=hits.length?`${hits.length} upcoming ${hits.length===1?"event":"events"}${s?" in "+NAMES[s]:" across the country"}`:"No upcoming events of that kind right now.";
-list.innerHTML=hits.map(row).join("")}
+const shown=(s||showAll)?hits:hits.slice(0,LIMIT);list.innerHTML=shown.map(row).join("");
+if(shown.length<hits.length){allBtn.hidden=false;allBtn.textContent=`Show all ${hits.length} events`}
+post()}
+window.addEventListener("resize",post);
 document.getElementById("f").addEventListener("submit",e=>{e.preventDefault();show()});
 st.addEventListener("change",show);ty.addEventListener("change",show);
 if(data.updated){const u=parse(data.updated);document.getElementById("updated").textContent=`List last checked ${u.toLocaleDateString(undefined,{month:"long",day:"numeric",year:"numeric"})}.`}
