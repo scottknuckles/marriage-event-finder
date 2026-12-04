@@ -99,7 +99,8 @@ function row(e){const s=parse(e.start),en=parse(e.end||e.start);const span=en>s?
 return `<li class="ev"><div class="date"><span class="m">${MON[s.getMonth()]}</span><span class="d">${esc(span)}</span><span class="y">${s.getFullYear()}</span></div><div><span class="tag">${esc(e.ministry)}</span><h3>${esc(e.title)}</h3><p>${esc(e.venue)}, ${esc(e.city)}, ${esc(NAMES[e.state]||e.state)}</p></div><a class="go" target="_blank" rel="noopener" href="${esc(e.url)}">Details and register</a></li>`}
 const NE=["CT","ME","MA","NH","RI","VT"];const ne=document.getElementById("ne");
 function neBox(s){const n=evs.filter(e=>NE.includes(e.state));if(s||!n.length){ne.hidden=true;return}ne.hidden=false;ne.innerHTML=`<h2>Near us in New England</h2><ul>${n.map(e=>{const d=parse(e.start);return `<li><a target="_blank" rel="noopener" href="${esc(e.url)}">${esc(e.title)}</a>, ${esc(e.venue)}, ${esc(e.city)}, ${esc(NAMES[e.state])}, ${mon(d.getMonth())} ${d.getDate()}, ${d.getFullYear()}</li>`}).join("")}</ul>`}
-function post(){try{parent.postMessage({finderHeight:document.documentElement.scrollHeight},"*")}catch(e){}}
+function post(){try{parent.postMessage({finderHeight:Math.ceil(document.body.getBoundingClientRect().height)},"*")}catch(e){}}
+try{new ResizeObserver(post).observe(document.body)}catch(e){}
 let showAll=false;const LIMIT=8;const allBtn=document.getElementById("all");allBtn.addEventListener("click",()=>{showAll=true;show()});
 function show(){allBtn.hidden=true;const s=st.value,t=ty.value;let pool=evs.filter(e=>!t||e.kind===t);let hits=s?pool.filter(e=>e.state===s):pool;more.innerHTML="";neBox(s);
 if(s&&!hits.length){const r=regionOf(s);const near=pool.filter(e=>regionOf(e.state)===r);status.textContent=`Nothing listed in ${NAMES[s]} yet.`;
